@@ -2,10 +2,54 @@
   "usedBooks": [
     "rec-rings-of-saturn",
     "rec-man-without-qualities",
-    "rec-native-realm"
+    "rec-native-realm",
+    "rec-autobiography-corpse",
+    "rec-demons",
+    "rec-spring-snow"
   ],
-  "usedMovies": [],
+  "usedMovies": [
+    "rec-syndromes",
+    "rec-celine-julie",
+    "rec-taste-of-cherry"
+  ],
   "archive": [
+    {
+      "date": "2026-11-29",
+      "books": [
+        {
+          "title": "Autobiography of a Corpse",
+          "author": "Sigizmund Krzhizhanovsky",
+          "coverPath": "images/covers/rec-autobiography-corpse.jpg"
+        },
+        {
+          "title": "Demons",
+          "author": "Fyodor Dostoevsky",
+          "coverPath": "images/covers/rec-demons.jpg"
+        },
+        {
+          "title": "Spring Snow",
+          "author": "Yukio Mishima",
+          "coverPath": "images/covers/rec-spring-snow.jpg"
+        }
+      ],
+      "movies": [
+        {
+          "title": "Syndromes and a Century",
+          "author": "Apichatpong Weerasethakul, 2006",
+          "coverPath": "images/covers/rec-syndromes.jpg"
+        },
+        {
+          "title": "Céline and Julie Go Boating",
+          "author": "Jacques Rivette, 1974",
+          "coverPath": "images/covers/rec-celine-julie.jpg"
+        },
+        {
+          "title": "Taste of Cherry",
+          "author": "Abbas Kiarostami, 1997",
+          "coverPath": "images/covers/rec-taste-of-cherry.jpg"
+        }
+      ]
+    },
     {
       "date": "2026-11-23",
       "books": [
