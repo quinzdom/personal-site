@@ -87,7 +87,9 @@
     .nojs img { display: block; width: 100%; height: auto; }
     .nojs figcaption { padding: 6px 0 10px; color: var(--muted); font-weight: 400; font-size: 0.85rem; }
     @media (max-width: 768px) {
-      /* Phones: one photo per line. */
+      /* Phones: one photo per line, edge to edge (the header and any text keep the side margin). */
+      .wrap { padding-left: 0; padding-right: 0; }
+      .more, .note { padding: 0 var(--side); }
       .block, .col { display: block; }
       .work { width: auto; margin: 0 0 var(--g); }
       .crow { margin: 0 0 var(--g); }
