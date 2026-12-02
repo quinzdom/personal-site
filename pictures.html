@@ -101,8 +101,13 @@
     .viewer { position: fixed; inset: 0; z-index: 10; display: none; flex-direction: column; background: var(--bg); }
     .viewer.open { display: flex; }
     .frame { position: relative; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 24px var(--side) 0; }
-    .frame img { display: block; max-width: 100%; max-height: 100%; object-fit: contain; transition: opacity 0.18s ease; }
+    .frame img { display: block; max-width: 100%; max-height: 100%; object-fit: contain; transform-origin: 0 0; transition: opacity 0.18s ease; }
     .frame img.fading { opacity: 0.15; }
+    /* Phones: while a tapped photo zooms in (or back out), the viewer is see-through until the
+       photo is ready, and nothing in it takes taps. */
+    .viewer.zooming { background: transparent; }
+    .viewer.zooming .frame img, .viewer.zooming .fs-close { visibility: hidden; }
+    .viewer.moving * { pointer-events: none; }
     .hit { position: absolute; top: 0; bottom: 0; width: 50%; border: 0; background: transparent; -webkit-tap-highlight-color: transparent; }
     .hit.prev { left: 0; cursor: w-resize; }
     .hit.next { right: 0; cursor: e-resize; }
@@ -388,6 +393,7 @@
         countClick(p.id);
         pushed = true;
         directFull = true;
+        if (zoomable() && im.complete && im.naturalWidth) zoomFrom = im;  // openViewer grows it from here
         setImmersive(true);
       });
       const im = document.createElement('img');
@@ -482,7 +488,9 @@
       return im;
     }
 
-    function show(i, smooth = true) {
+    // `seamless`: the viewer already shows this photo (the grid's copy, while it zooms in), so it
+    // stays as it is until the sharper copy is ready, with no fade.
+    function show(i, smooth = true, seamless = false) {
       const previous = current;
       current = (i + photos.length) % photos.length;
       const want = current;
@@ -493,7 +501,7 @@
       if (previous >= 0) thumbButtons[previous]?.removeAttribute('aria-current');
       thumbButtons[want].setAttribute('aria-current', 'true');
       thumbButtons[want].scrollIntoView({ block: 'nearest', inline: 'center', behavior: smooth ? 'smooth' : 'auto' });
-      img.classList.add('fading');
+      img.classList.toggle('fading', !seamless);
       const next = load(p);
       const swap = () => {
         if (want !== current || photos[want] !== p) return;  // a later click already moved on
@@ -508,22 +516,102 @@
 
     const isOpen = () => viewer.classList.contains('open');
     function openViewer(i) {
-      if (!isOpen()) {
-        viewer.classList.add('open');
-        document.body.classList.add('viewing');
-        viewer.focus({ preventScroll: true });
+      const from = zoomFrom;
+      zoomFrom = null;
+      if (isOpen()) {
+        if (viewer.classList.contains('moving')) stopZoom();  // came back while it was zooming out
+        show(i, false);
+        return;
       }
-      show(i, false);
+      const r0 = from && tiles[i]?.contains(from) ? from.getBoundingClientRect() : null;
+      viewer.classList.add('open');
+      document.body.classList.add('viewing');
+      viewer.focus({ preventScroll: true });
+      if (r0?.width) zoomIn(i, from, r0);
+      else show(i, false);
+    }
+
+    // The grid stays where it was if the photo's place in it is in view (so the photo goes back
+    // to where it was opened from); otherwise it scrolls to put the photo in the middle.
+    function bringIntoView(tile) {
+      const r = tile.getBoundingClientRect();
+      if (r.top < 0 || r.bottom > innerHeight) tile.scrollIntoView({ block: 'center' });
     }
 
     function closeViewer() {
       if (!isOpen()) return;
       directFull = false;
-      if (root.classList.contains('immersive')) setImmersive(false);
-      viewer.classList.remove('open');
-      document.body.classList.remove('viewing');
-      tiles[current]?.scrollIntoView({ block: 'center' });
-      tiles[current]?.focus({ preventScroll: true });
+      const tile = tiles[current], to = tile?.querySelector('img');
+      const done = () => {
+        if (root.classList.contains('immersive')) setImmersive(false);
+        viewer.classList.remove('open');
+        stopZoom();
+        document.body.classList.remove('viewing');
+        if (tile) bringIntoView(tile);
+        tile?.focus({ preventScroll: true });
+      };
+      if (to && zoomable() && root.classList.contains('immersive')) zoomOut(tile, to, done);
+      else done();
+    }
+
+    // Phones: a photo tapped in the grid grows from its place there to fill the screen while the
+    // black comes up behind it, and shrinks back into its place on the way out, as in Photos on
+    // the iPhone. It starts as the grid's own copy, which is loaded already, so nothing waits.
+    const ZOOM = { duration: 360, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' };
+    const fsClose = $('fs-close');
+    let zoomFrom = null;    // the grid's <img> that a tap is opening the viewer from
+    let zoomRun = 0;        // the latest zoom; an older one that's still waiting gives up
+    let zoomHidden = null;  // the grid's copy, hidden while its photo is on the move
+    const zoomable = () => ownFull && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // The transform that puts a box drawn at `b` (with transform-origin 0 0) over `a`.
+    const fit = (a, b) => `translate(${a.left - b.left}px, ${a.top - b.top}px) scale(${a.width / b.width}, ${a.height / b.height})`;
+    function stopZoom() {
+      zoomRun++;
+      for (const el of [img, viewer, fsClose]) el.getAnimations().forEach(a => a.cancel());
+      viewer.classList.remove('zooming', 'moving');
+      if (zoomHidden) { zoomHidden.style.visibility = ''; zoomHidden = null; }
+    }
+    async function zoomIn(i, from, r0) {
+      stopZoom();
+      const run = zoomRun;
+      viewer.classList.add('zooming', 'moving');
+      img.removeAttribute('srcset');
+      img.src = from.currentSrc || from.src;
+      show(i, false, true);
+      const ready = await Promise.race([
+        img.decode().then(() => true, () => false),
+        new Promise(r => setTimeout(r, 300, false)),
+      ]);
+      if (run !== zoomRun) return;
+      viewer.classList.remove('zooming');
+      const r1 = img.getBoundingClientRect();
+      if (!ready || !r1.width) { viewer.classList.remove('moving'); return; }  // just shows it
+      zoomHidden = from;
+      from.style.visibility = 'hidden';  // one photo on the move, not two
+      const grow = img.animate([{ transform: fit(r0, r1) }, { transform: 'none' }], ZOOM);
+      viewer.animate([{ backgroundColor: 'rgba(0, 0, 0, 0)' }, { backgroundColor: 'rgb(0, 0, 0)' }], ZOOM);
+      fsClose.animate([{ opacity: 0 }, { opacity: 1 }], ZOOM);
+      grow.finished.then(() => {
+        if (run !== zoomRun) return;
+        viewer.classList.remove('moving');
+        if (zoomHidden) { zoomHidden.style.visibility = ''; zoomHidden = null; }
+      }, () => {});
+    }
+    function zoomOut(tile, to, done) {
+      stopZoom();
+      const run = zoomRun;
+      bringIntoView(tile);  // behind the viewer: where the photo goes back to
+      const r0 = img.getBoundingClientRect(), r1 = to.getBoundingClientRect();
+      if (!r0.width || !r1.width || !img.naturalWidth) { done(); return; }
+      zoomHidden = to;
+      to.style.visibility = 'hidden';
+      viewer.classList.add('moving');
+      fsHint.classList.remove('show');
+      const out = { ...ZOOM, duration: 300, fill: 'forwards' };
+      const shrink = img.animate([{ transform: 'none' }, { transform: fit(r1, r0) }], out);
+      viewer.animate([{ backgroundColor: 'rgb(0, 0, 0)' }, { backgroundColor: 'rgba(0, 0, 0, 0)' }], out);
+      fsClose.animate([{ opacity: 1 }, { opacity: 0 }], out);
+      shrink.finished.then(() => { if (run === zoomRun) done(); }, () => {});
     }
 
     function leave() {
@@ -546,11 +634,14 @@
       if (at >= 0) openViewer(at); else closeViewer();
     }
 
-    // Full screen shows nothing but the photo: the browser's real full screen where it exists,
-    // plus a CSS mode that hides everything else (the only option on iPhone Safari).
+    // Full screen shows nothing but the photo: a CSS mode that hides everything else, plus the
+    // browser's real full screen on computers. Phones use the CSS mode alone (it's the only option
+    // on iPhone Safari anyway): a tapped photo zooms smoothly into it, which the browser's own
+    // full screen would interrupt by resizing the page halfway through.
     const fullButton = $('full');
-    if (!root.requestFullscreen && !root.webkitRequestFullscreen) root.classList.add('no-fs');
-    $('fs-close').addEventListener('click', e => { e.stopPropagation(); leave(); });
+    const ownFull = matchMedia('(hover: none) and (pointer: coarse)').matches || !(root.requestFullscreen || root.webkitRequestFullscreen);
+    if (ownFull) root.classList.add('no-fs');
+    fsClose.addEventListener('click', e => { e.stopPropagation(); leave(); });
     const fsElement = () => document.fullscreenElement || document.webkitFullscreenElement;
     // A photo clicked in the grid opens straight into full screen, and leaving full screen then
     // goes back to the grid. (F from there shows the viewer with its thumbnails instead.)
@@ -572,7 +663,7 @@
       if (!on) { clearTimeout(fsHintTimer); fsHint.classList.remove('show'); }
       fullButton.setAttribute('aria-label', on ? 'Exit full screen (Esc)' : 'Full screen (F)');
       fullButton.title = fullButton.getAttribute('aria-label');
-      if (on && !fsElement()) {
+      if (on && !fsElement() && !ownFull) {
         const request = root.requestFullscreen || root.webkitRequestFullscreen;
         if (request) Promise.resolve(request.call(root)).catch(() => {});
       } else if (!on && fsElement()) {
