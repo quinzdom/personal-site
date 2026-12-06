@@ -74,7 +74,7 @@
     .search-trigger { display: none; }
 
     /* The covers: a tight wall like the photos, nothing rounded, no cropping beyond the cover's 2:3. */
-    .grid { max-width: 2000px; margin: 0 auto; padding: 0 var(--edge) var(--side); display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: var(--g); align-items: start; }
+    .grid { max-width: 2000px; margin: 0 auto; padding: 0 var(--edge) var(--side); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--g); align-items: start; }  /* five covers across */
     .entry { display: block; min-width: 0; }
     .item-link { display: block; }
     .item-link:focus-visible { outline: 1px solid var(--ink); outline-offset: 2px; }
@@ -94,7 +94,7 @@
     /* Aesthetic mode: only the covers, edge to edge, like the photo page's full screen. */
     body.full-width { overflow-x: hidden; }
     body.full-width .hd, body.full-width .toolbar { display: none; }
-    body.full-width .grid { max-width: none; width: 100vw; min-height: 100vh; padding: 0; }
+    body.full-width .grid { max-width: none; width: 100vw; min-height: 100vh; padding: 0; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
     .fullscreen-exit { display: none; position: fixed; right: var(--side); bottom: var(--side); z-index: 20; padding: 8px 12px; background: var(--bg); color: var(--muted); font-weight: 400; font-size: 0.95rem; line-height: 1; opacity: 0; pointer-events: none; transition: opacity 1.1s ease, color 0.18s ease; }
     .fullscreen-exit:hover { color: var(--pink); }
     body.full-width .fullscreen-exit { display: inline-flex; opacity: 1; pointer-events: auto; }
@@ -112,7 +112,8 @@
       .filters, .view-toggle, .layout-toggle, .language-toggle, .favorites-toggle { gap: 11px; }
       .search-input, .search-input:focus, .search-input.has-value { width: 130px; }
       .count { margin-left: 0; }
-      .grid { padding: 0 0 var(--side); grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .grid, body.full-width .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .grid { padding: 0 0 var(--side); }
       .month-marker { padding-left: var(--side); padding-right: var(--side); }
     }
     @media (max-width: 480px) {
