@@ -206,7 +206,7 @@
 <body>
   <header class="hd">
     <a class="mark" href="/">Pictures</a>
-    <nav><a id="edit-link" href="#admin" hidden>Edit</a><a href="/tracker">Tracker</a></nav>
+    <nav><a href="/tracker">Tracker</a></nav>
   </header>
 
   <main class="wrap" id="wrap">
@@ -844,7 +844,6 @@
         await api('login', { method: 'POST', body: JSON.stringify({ password: $('pw').value }) });
         hint.set(true);
         owner.set();
-        $('edit-link').hidden = false;
         $('login').hidden = true;
         // Signed out mid-edit (the session ran out): keep the unsaved changes on screen.
         if (editing() && ed.dirty) status('Signed in again. Press Save.'); else openEditor();
@@ -1059,7 +1058,6 @@
       if (ed.dirty && !confirm('Discard your changes and log out?')) return;
       try { await api('logout', { method: 'POST' }); } catch {}
       hint.set(false);
-      $('edit-link').hidden = true;
       leaveEditor();
     });
     window.addEventListener('beforeunload', e => { if (editing() && ed.dirty) { e.preventDefault(); e.returnValue = ''; } });
@@ -1129,7 +1127,6 @@
     }
 
     // ---- start: draw the grid from pictures.json, which admin saves keep up to date.
-    $('edit-link').hidden = MODE === 'everything' || !hint.get();
     window.addEventListener('hashchange', () => {
       if (editing() && location.hash !== '#admin' && ed.dirty && !confirm('Discard your changes?')) {
         history.replaceState(null, '', '#admin');
