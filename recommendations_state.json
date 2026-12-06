@@ -1,18 +1,51 @@
 {
-  "usedBooks": [
-    "rec-rings-of-saturn",
-    "rec-man-without-qualities",
-    "rec-native-realm",
-    "rec-autobiography-corpse",
-    "rec-demons",
-    "rec-spring-snow"
-  ],
+  "usedBooks": [],
   "usedMovies": [
     "rec-syndromes",
     "rec-celine-julie",
-    "rec-taste-of-cherry"
+    "rec-taste-of-cherry",
+    "rec-vengeance",
+    "rec-cleo",
+    "rec-yi-yi"
   ],
   "archive": [
+    {
+      "date": "2026-12-06",
+      "books": [
+        {
+          "title": "The Unnamable",
+          "author": "Samuel Beckett",
+          "coverPath": "images/covers/rec-unnamable.jpg"
+        },
+        {
+          "title": "The Man Without Qualities",
+          "author": "Robert Musil",
+          "coverPath": "images/covers/rec-man-without-qualities.jpg"
+        },
+        {
+          "title": "Spring Snow",
+          "author": "Yukio Mishima",
+          "coverPath": "images/covers/rec-spring-snow.jpg"
+        }
+      ],
+      "movies": [
+        {
+          "title": "Vengeance Is Mine",
+          "author": "Shohei Imamura, 1979",
+          "coverPath": null
+        },
+        {
+          "title": "Cleo from 5 to 7",
+          "author": "Agnès Varda, 1962",
+          "coverPath": "images/covers/rec-cleo.jpg"
+        },
+        {
+          "title": "Yi Yi",
+          "author": "Edward Yang, 2000",
+          "coverPath": "images/covers/rec-yi-yi.jpg"
+        }
+      ]
+    },
     {
       "date": "2026-11-29",
       "books": [
