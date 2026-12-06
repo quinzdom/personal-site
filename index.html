@@ -36,6 +36,7 @@
       --bg: #000; --ink: #f2efe9; --muted: #8f8a82; --dim: #6b675f; --ph: #0d0d0d; --line: #2a2826;
       --pink: #ff2d87;
       --side: 30px;
+      --edge: clamp(30px, 6vw, 120px);  /* left and right margins: wider than the photo page's, growing with the window */
       --g: 5px;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -51,14 +52,14 @@
     a:focus-visible, button:focus-visible, input:focus-visible, .mark:focus-visible { outline: 1px solid var(--ink); outline-offset: 3px; }
 
     /* The header band, exactly as on the photo page: wordmark left, links right. */
-    .hd { max-width: 2000px; margin: 0 auto; height: var(--side); display: flex; align-items: baseline; justify-content: space-between; gap: 24px; padding: 10px var(--side) 0; line-height: 1; }
+    .hd { max-width: 2000px; margin: 0 auto; height: var(--side); display: flex; align-items: baseline; justify-content: space-between; gap: 24px; padding: 10px var(--edge) 0; line-height: 1; }
     .mark { color: var(--pink); font-weight: 700; font-size: 0.95rem; letter-spacing: 0.04em; text-transform: uppercase; cursor: pointer; }
     .hd nav { display: flex; gap: 18px; }
     .hd nav a { color: var(--muted); font-weight: 400; font-size: 0.95rem; }
     .hd nav a:hover { color: var(--pink); }
 
     /* The controls: plain words in the nav's grey, the chosen one in white, hovers in pink. */
-    .toolbar { max-width: 2000px; margin: 0 auto; padding: 2px var(--side) 18px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 30px; line-height: 1; font-weight: 400; font-size: 0.95rem; }
+    .toolbar { max-width: 2000px; margin: 0 auto; padding: 2px var(--edge) 18px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 30px; line-height: 1; font-weight: 400; font-size: 0.95rem; }
     .toolbar-section { display: flex; align-items: baseline; gap: 14px; }
     .toolbar-label { color: var(--dim); }
     .filters, .view-toggle, .layout-toggle, .language-toggle, .favorites-toggle { display: flex; gap: 14px; }
@@ -73,7 +74,7 @@
     .search-trigger { display: none; }
 
     /* The covers: a tight wall like the photos, nothing rounded, no cropping beyond the cover's 2:3. */
-    .grid { max-width: 2000px; margin: 0 auto; padding: 0 var(--side) var(--side); display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: var(--g); align-items: start; }
+    .grid { max-width: 2000px; margin: 0 auto; padding: 0 var(--edge) var(--side); display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: var(--g); align-items: start; }
     .entry { display: block; min-width: 0; }
     .item-link { display: block; }
     .item-link:focus-visible { outline: 1px solid var(--ink); outline-offset: 2px; }
@@ -102,6 +103,7 @@
     body.full-width.idle-ui .fullscreen-exit.nudge { animation: nudge 2s ease; }
 
     @media (max-width: 768px) {
+      :root { --edge: var(--side); }
       /* Phones: covers edge to edge, three across; the header and controls keep the side margin. */
       .hd { height: auto; padding-bottom: 14px; }
       .hd nav { gap: 14px; }
