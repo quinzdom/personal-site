@@ -101,6 +101,9 @@
     }
 
     .viewer { position: fixed; inset: 0; z-index: 10; display: none; flex-direction: column; background: var(--bg); }
+    /* Taps in the photo view change photos, so a quick second tap mustn't zoom the page (iPhone
+       Safari's double-tap zoom). Pinching still zooms. */
+    .viewer { touch-action: manipulation; }
     .viewer.open { display: flex; }
     .frame { position: relative; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 24px var(--side) 0; container-type: size; }
     /* The photo as big as the frame allows, in its own shape (--r, set by show): this size whatever
