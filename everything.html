@@ -110,7 +110,7 @@
     /* While a clicked photo zooms in (or back out), the viewer is see-through until the photo is
        ready, and nothing in it takes clicks. */
     .viewer.zooming { background: transparent; }
-    .viewer.zooming .frame img, .viewer.zooming .fs-close { visibility: hidden; }
+    .viewer.zooming .frame img, .viewer.zooming .fs-btns { visibility: hidden; }
     .viewer.moving * { pointer-events: none; }
     .hit { position: absolute; top: 0; bottom: 0; width: 50%; border: 0; background: transparent; -webkit-tap-highlight-color: transparent; }
     .hit.prev { left: 0; cursor: w-resize; }
@@ -143,10 +143,17 @@
     .fs-place { position: fixed; left: 24px; bottom: 22px; z-index: 12; color: rgba(255, 255, 255, 0.8); font-weight: 400; font-size: 0.85rem; letter-spacing: 0.02em; text-shadow: 0 0 12px rgba(0, 0, 0, 0.6); white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity 1.4s ease; }
     .fs-place.show { opacity: 1; transition-duration: 0.6s; }
     :root:not(.immersive) .fs-place { display: none; }
-    /* Phones without real full screen get a small way out, since the bar is hidden. */
-    .fs-close { display: none; position: absolute; top: 10px; right: 10px; z-index: 3; width: 40px; height: 40px; padding: 12px; border: 0; background: rgba(0, 0, 0, 0.4); border-radius: 50%; }
-    .fs-close svg { width: 16px; height: 16px; stroke: #fff; stroke-width: 1.5; fill: none; }
-    :root.immersive.no-fs .fs-close { display: block; }
+    /* Phones (and browsers without real full screen) get a small way out, since the bar is hidden,
+       and on iPhone a second button, for the phone's own full screen (goFull). */
+    .fs-btns { display: none; position: absolute; top: 10px; right: 10px; z-index: 3; gap: 10px; }
+    :root.immersive.tap-ui .fs-btns { display: flex; }
+    .fs-btns button { display: block; width: 40px; height: 40px; padding: 12px; border: 0; background: rgba(0, 0, 0, 0.4); border-radius: 50%; -webkit-tap-highlight-color: transparent; }
+    .fs-btns svg { display: block; width: 16px; height: 16px; stroke: #fff; stroke-width: 1.5; fill: none; }
+    .fs-btns .fs-go { display: none; }
+    :root.video-full .fs-btns .fs-go { display: block; }
+    /* The copy of the photo that the iPhone's full screen shows: a canvas playing in a video. Both
+       have to be on the page to work, so they sit in the middle of the photo, too small to see. */
+    .fs-media { position: absolute; left: 50%; top: 50%; width: 2px; height: 2px; opacity: 0; pointer-events: none; }
     @media (max-width: 640px) {
       .frame { padding: 12px 8px 0; }
       .bar { gap: 6px; font-size: 14px; }
@@ -263,9 +270,14 @@
       <img id="photo" alt="" sizes="100vw">
       <button class="hit prev" data-step="-1" aria-label="Previous photo" tabindex="-1"></button>
       <button class="hit next" data-step="1" aria-label="Next photo" tabindex="-1"></button>
-      <button class="fs-close" id="fs-close" aria-label="Back to all photos">
-        <svg viewBox="0 0 16 16"><path d="M2 2l12 12M14 2L2 14"/></svg>
-      </button>
+      <div class="fs-btns" id="fs-btns">
+        <button class="fs-go" id="fs-go" aria-label="Full screen" title="Full screen">
+          <svg viewBox="0 0 16 16"><path d="M1 5.5V1h4.5M10.5 1H15v4.5M15 10.5V15h-4.5M5.5 15H1v-4.5"/></svg>
+        </button>
+        <button class="fs-close" id="fs-close" aria-label="Back to all photos">
+          <svg viewBox="0 0 16 16"><path d="M2 2l12 12M14 2L2 14"/></svg>
+        </button>
+      </div>
     </div>
     <div class="bar">
       <button data-step="-1" aria-label="Previous photo">&larr;</button>
@@ -518,6 +530,7 @@
       img.classList.toggle('fading', !seamless);
       if (seamless) img.style.setProperty('--r', ratio(p).toFixed(4));
       if (root.classList.contains('immersive')) flashPlace(p);
+      prepFull(p);
       const next = load(p);
       const swap = () => {
         if (want !== current || photos[want] !== p) return;  // a later click already moved on
@@ -563,6 +576,7 @@
         viewer.classList.remove('open');  // first, so leaving full screen doesn't move the photo again
         stopZoom();
         if (root.classList.contains('immersive')) setImmersive(false);
+        releaseFull();
         document.body.classList.remove('viewing');
         if (tile) bringIntoView(tile);
         tile?.focus({ preventScroll: true });
@@ -578,7 +592,7 @@
     // browser goes in or out of its own full screen at the same time, resizing the page on the
     // way: the photo then carries on from where it is to where it now has to go, without a jump.
     const ZOOM = { id: 'zoom', duration: 380, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' };
-    const fsClose = $('fs-close'), viewerBar = viewer.querySelector('.bar'), viewerThumbs = viewer.querySelector('.thumbs');
+    const fsClose = $('fs-close'), fsBtns = $('fs-btns'), viewerBar = viewer.querySelector('.bar'), viewerThumbs = viewer.querySelector('.thumbs');
     let zoomFrom = null;    // the grid's <img> that a click is opening the viewer from
     let zoomRun = 0;        // the latest zoom; an older one that's still waiting gives up
     let zoomHidden = null;  // the grid's copy, hidden while its photo is on the move
@@ -615,7 +629,7 @@
     function stopZoom() {
       zoomRun++;
       flight = null;
-      for (const el of [img, viewer, fsClose, viewerBar, viewerThumbs]) settle(el);
+      for (const el of [img, viewer, fsBtns, viewerBar, viewerThumbs]) settle(el);
       viewer.classList.remove('zooming', 'moving');
       if (zoomHidden) { zoomHidden.style.visibility = ''; zoomHidden = null; }
     }
@@ -636,7 +650,7 @@
       zoomHidden = from;
       from.style.visibility = 'hidden';  // one photo on the move, not two
       viewer.animate([{ backgroundColor: 'rgba(0, 0, 0, 0)' }, { backgroundColor: 'rgb(0, 0, 0)' }], { ...ZOOM, duration: 280 });
-      fsClose.animate([{ opacity: 0 }, { opacity: 1 }], ZOOM);
+      fsBtns.animate([{ opacity: 0 }, { opacity: 1 }], ZOOM);
       fly(rescale(r0, vw, vh), () => rectOf(img), ZOOM.duration, () => {
         settle(img);
         viewer.classList.remove('moving');
@@ -655,7 +669,7 @@
       hidePlace();
       const out = { ...ZOOM, duration: 320, fill: 'forwards' };
       viewer.animate([{ backgroundColor: 'rgb(0, 0, 0)' }, { backgroundColor: 'rgba(0, 0, 0, 0)' }], out);
-      for (const el of [fsClose, viewerBar, viewerThumbs]) el.animate([{ opacity: 1 }, { opacity: 0 }], out);
+      for (const el of [fsBtns, viewerBar, viewerThumbs]) el.animate([{ opacity: 1 }, { opacity: 0 }], out);
       // Back into its place in the grid: laid out for the page as it is now (which may just have
       // left full screen), and in view behind the viewer.
       const place = () => { layoutGrid(); bringIntoView(tile); return rectOf(to); };
@@ -683,18 +697,30 @@
     }
 
     // Full screen shows nothing but the photo: a CSS mode that hides everything else, plus the
-    // browser's real full screen on computers. Phones use the CSS mode alone (it's the only option
-    // on iPhone Safari anyway), so a tapped photo zooms into it without the page being resized
-    // halfway through; on computers the zoom follows the resize (fly).
+    // browser's real full screen wherever there is one (computers, Android phones, iPad), so no
+    // address bar or toolbar is left round the photo; the zoom follows the page as it resizes
+    // (fly). iPhone Safari lets only a video go truly full screen, so there a button in the corner
+    // hands a copy of the photo to the phone's own player instead (goFull).
     const fullButton = $('full');
-    const ownFull = matchMedia('(hover: none) and (pointer: coarse)').matches || !(root.requestFullscreen || root.webkitRequestFullscreen);
-    if (ownFull) root.classList.add('no-fs');
-    fsClose.addEventListener('click', e => { e.stopPropagation(); leave(); });
+    const touch = matchMedia('(hover: none) and (pointer: coarse)').matches;
+    const fsApi = !!((document.fullscreenEnabled || document.webkitFullscreenEnabled) && (root.requestFullscreen || root.webkitRequestFullscreen));
+    const ownFull = !fsApi;
+    if (touch || ownFull) root.classList.add('tap-ui');
     const fsElement = () => document.fullscreenElement || document.webkitFullscreenElement;
+    const exitBrowserFull = () => Promise.resolve((document.exitFullscreen || document.webkitExitFullscreen).call(document)).catch(() => {});
+    // The corner's x: out of the browser's full screen first, if it's on (its fullscreenchange
+    // then closes the viewer, on the page as it will be), else straight back to the grid.
+    fsClose.addEventListener('click', e => {
+      e.stopPropagation();
+      if (fsElement()) { directFull = true; exitBrowserFull(); } else leave();
+    });
     // A photo clicked in the grid opens straight into full screen, and leaving full screen then
     // goes back to the grid. (F from there shows the viewer with its thumbnails instead.)
     let directFull = false;
-    const exitFull = () => (directFull && isOpen() ? leave() : setImmersive(false));
+    function exitFull() {
+      if (fsElement()) { exitBrowserFull(); return; }  // leftFullscreen comes back here
+      if (directFull && isOpen()) leave(); else setImmersive(false);
+    }
     // Shown for a moment each time full screen starts, then gone: full screen is the photo only.
     const fsHint = $('fs-hint');
     let fsHintTimer = 0;
@@ -727,7 +753,7 @@
       fullButton.title = fullButton.getAttribute('aria-label');
       if (on && !fsElement() && !ownFull) {
         const request = root.requestFullscreen || root.webkitRequestFullscreen;
-        if (request) Promise.resolve(request.call(root)).catch(() => {});
+        if (request) Promise.resolve(request.call(root, { navigationUI: 'hide' })).catch(() => {});
       } else if (!on && fsElement()) {
         const exit = document.exitFullscreen || document.webkitExitFullscreen;
         Promise.resolve(exit.call(document)).catch(() => {});
@@ -771,6 +797,83 @@
       if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) show(current + (dx < 0 ? 1 : -1));
       else if (dy > 80) root.classList.contains('immersive') ? exitFull() : leave();  // swipe down
     });
+
+    // ---- iPhone: the phone's own full screen. Safari there lets nothing but a video fill the
+    // screen, so the photo on show is drawn into a canvas, the canvas plays in a hidden video,
+    // and the button beside the x hands that video to the phone's player: the photo edge to edge
+    // with nothing round it, turning with the phone. Swiping it down comes back to the photo here.
+    const videoFull = !fsApi && touch && 'webkitEnterFullscreen' in HTMLVideoElement.prototype && 'captureStream' in HTMLCanvasElement.prototype;
+    let fsVideo = null, fsCanvas = null, fsFor = null, fsShown = null, fsImage = null, fsTimer = 0;
+    const paintFull = () => fsCanvas && fsImage && fsCanvas.getContext('2d', { alpha: false }).drawImage(fsImage, 0, 0, fsCanvas.width, fsCanvas.height);
+    if (videoFull) {
+      root.classList.add('video-full');
+      fsVideo = document.createElement('video');
+      fsVideo.className = 'fs-media';
+      fsVideo.muted = true;
+      fsVideo.playsInline = true;  // so that playing it doesn't open the player by itself
+      for (const a of ['muted', 'playsinline', 'disablepictureinpicture', 'disableremoteplayback']) fsVideo.setAttribute(a, '');
+      fsVideo.setAttribute('x-webkit-airplay', 'deny');
+      fsVideo.setAttribute('aria-hidden', 'true');
+      fsVideo.tabIndex = -1;
+      frame.append(fsVideo);
+      // While the player is up, the canvas is drawn again now and then, so it always has a picture.
+      fsVideo.addEventListener('webkitbeginfullscreen', () => { clearInterval(fsTimer); fsTimer = setInterval(paintFull, 250); });
+      fsVideo.addEventListener('webkitendfullscreen', () => { clearInterval(fsTimer); if (isOpen()) fsVideo.play().catch(() => {}); });
+      $('fs-go').addEventListener('click', goFull);
+    }
+    // Gets the video ready for photo p while it's on show: the phone only lets a video go full
+    // screen once it's playing a picture, and the tap has to find it ready.
+    function prepFull(p) {
+      if (!fsVideo || fsFor === p) return;
+      fsFor = p;
+      const im = new Image();
+      im.src = file(p, '');
+      im.decode().then(() => {
+        if (fsFor !== p || !isOpen()) return;
+        const w = im.naturalWidth, h = im.naturalHeight;
+        fsImage = im;
+        if (!fsCanvas || fsCanvas.width !== w || fsCanvas.height !== h) {
+          // A new canvas for a new shape, so the video always has the photo's own shape.
+          fsVideo.srcObject?.getTracks().forEach(t => t.stop());
+          fsCanvas?.remove();
+          fsCanvas = document.createElement('canvas');
+          fsCanvas.className = 'fs-media';
+          fsCanvas.width = w;
+          fsCanvas.height = h;
+          frame.append(fsCanvas);
+          paintFull();
+          fsVideo.srcObject = fsCanvas.captureStream();
+        }
+        fsShown = p;
+        // Drawn a few times over the next moment, since the stream sends a picture only when the
+        // canvas changes, and may miss the first.
+        for (const ms of [0, 60, 200, 500, 1000]) setTimeout(() => { if (fsShown === p) paintFull(); }, ms);
+        fsVideo.play().catch(() => {});
+      }, () => {});
+    }
+    function goFull(e) {
+      e.stopPropagation();
+      if (!fsVideo) return;
+      prepFull(photos[current]);
+      fsVideo.play().catch(() => {});
+      let tries = 0;
+      const enter = () => {
+        const ready = fsShown === photos[current] && fsVideo.readyState >= 1 && fsVideo.webkitSupportsFullscreen !== false;
+        if (ready) { try { fsVideo.webkitEnterFullscreen(); } catch {} }
+        else if (++tries < 9) setTimeout(enter, 100);  // not quite ready: the tap still counts for a second
+      };
+      enter();
+    }
+    function releaseFull() {
+      if (!fsVideo) return;
+      fsFor = fsShown = fsImage = null;
+      clearInterval(fsTimer);
+      fsVideo.pause();
+      fsVideo.srcObject?.getTracks().forEach(t => t.stop());
+      fsVideo.srcObject = null;
+      fsCanvas?.remove();
+      fsCanvas = null;
+    }
 
     // ---- admin mode (dcdnt.xyz/#admin). The Worker checks the password and keeps an
     // HttpOnly session cookie; this page only remembers that it may show the Edit link.
