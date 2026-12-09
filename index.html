@@ -102,7 +102,7 @@
     body.full-width.idle-ui .fullscreen-exit.nudge { animation: nudge 2s ease; }
 
     @media (max-width: 768px) {
-      /* Phones: covers edge to edge, three across; the header and controls keep the side margin. */
+      /* Phones: covers edge to edge, four across; the header and controls keep the side margin. */
       .hd { height: auto; padding-bottom: 14px; }
       .hd nav { gap: 14px; }
       .toolbar { gap: 11px 20px; font-size: 0.9rem; padding-bottom: 20px; }
@@ -110,7 +110,7 @@
       .filters, .view-toggle, .layout-toggle, .language-toggle, .favorites-toggle { gap: 11px; }
       .search-input, .search-input:focus, .search-input.has-value { width: 130px; }
       .count { margin-left: 0; }
-      .grid { padding: 0 0 var(--side); grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .grid { padding: 0 0 var(--side); grid-template-columns: repeat(4, minmax(0, 1fr)); }  /* four across on phones */
       .month-marker { padding-left: var(--side); padding-right: var(--side); }
     }
     @media (max-width: 480px) {
