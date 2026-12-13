@@ -1,14 +1,48 @@
 {
-  "usedBooks": [],
-  "usedMovies": [
-    "rec-syndromes",
-    "rec-celine-julie",
-    "rec-taste-of-cherry",
-    "rec-vengeance",
-    "rec-cleo",
-    "rec-yi-yi"
+  "usedBooks": [
+    "rec-demons",
+    "rec-unnamable",
+    "rec-native-realm"
   ],
+  "usedMovies": [],
   "archive": [
+    {
+      "date": "2026-12-13",
+      "books": [
+        {
+          "title": "Demons",
+          "author": "Fyodor Dostoevsky",
+          "coverPath": "images/covers/rec-demons.jpg"
+        },
+        {
+          "title": "The Unnamable",
+          "author": "Samuel Beckett",
+          "coverPath": "images/covers/rec-unnamable.jpg"
+        },
+        {
+          "title": "Native Realm",
+          "author": "Czesław Miłosz",
+          "coverPath": "images/covers/rec-native-realm.jpg"
+        }
+      ],
+      "movies": [
+        {
+          "title": "Satantango",
+          "author": "Béla Tarr, 1994",
+          "coverPath": "images/covers/rec-satantango.jpg"
+        },
+        {
+          "title": "The Conformist",
+          "author": "Bernardo Bertolucci, 1970",
+          "coverPath": "images/covers/rec-conformist.jpg"
+        },
+        {
+          "title": "Sansho the Bailiff",
+          "author": "Kenji Mizoguchi, 1954",
+          "coverPath": "images/covers/rec-sansho.jpg"
+        }
+      ]
+    },
     {
       "date": "2026-12-06",
       "books": [
