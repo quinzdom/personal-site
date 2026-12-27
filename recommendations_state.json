@@ -1,18 +1,51 @@
 {
-  "usedBooks": [
-    "rec-demons",
-    "rec-unnamable",
-    "rec-native-realm",
-    "rec-man-without-qualities",
-    "rec-rings-of-saturn",
-    "rec-autobiography-corpse"
-  ],
+  "usedBooks": [],
   "usedMovies": [
     "rec-yi-yi",
     "rec-celine-julie",
-    "rec-syndromes"
+    "rec-syndromes",
+    "rec-conformist",
+    "rec-vengeance",
+    "rec-satantango"
   ],
   "archive": [
+    {
+      "date": "2026-12-27",
+      "books": [
+        {
+          "title": "Autobiography of a Corpse",
+          "author": "Sigizmund Krzhizhanovsky",
+          "coverPath": "images/covers/rec-autobiography-corpse.jpg"
+        },
+        {
+          "title": "Spring Snow",
+          "author": "Yukio Mishima",
+          "coverPath": "images/covers/rec-spring-snow.jpg"
+        },
+        {
+          "title": "The Unnamable",
+          "author": "Samuel Beckett",
+          "coverPath": "images/covers/rec-unnamable.jpg"
+        }
+      ],
+      "movies": [
+        {
+          "title": "The Conformist",
+          "author": "Bernardo Bertolucci, 1970",
+          "coverPath": "images/covers/rec-conformist.jpg"
+        },
+        {
+          "title": "Vengeance Is Mine",
+          "author": "Shohei Imamura, 1979",
+          "coverPath": null
+        },
+        {
+          "title": "Satantango",
+          "author": "Béla Tarr, 1994",
+          "coverPath": "images/covers/rec-satantango.jpg"
+        }
+      ]
+    },
     {
       "date": "2026-12-20",
       "books": [
