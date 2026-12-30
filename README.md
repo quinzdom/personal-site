@@ -18,7 +18,7 @@ If you want the daily log input box to use GPT-5.4 and update the page locally, 
 OPENAI_API_KEY=your_key_here node scripts/local-server.mjs
 ```
 
-That serves the whole site on `http://localhost:8000` and enables the AI-powered form on [`daylog-k7m2.html`](daylog-k7m2.html). GitHub Pages stays static, so the GPT-backed form only works when you run the local server with an API key.
+That serves the whole site on `http://localhost:8000` and enables the AI-powered form on the daily log page, which exists only on the owner's Mac.
 
 ## Files
 
@@ -35,8 +35,7 @@ That serves the whole site on `http://localhost:8000` and enables the AI-powered
 - `stats_data.js`: generated reading, watching, and wage stats shown in the header
 - `listening_data.js`: generated Spotify listening aggregates used by the listening page
 - `goals_data.js`: generated goal definitions and completed days
-- `daylog-k7m2.html`: private daily log page
-- `daylog_data.js`: generated daily log data used by the private log page
+- The daily log page and its data are kept on the owner's Mac only (ignored by git, never published)
 - `pictures.html`, `pictures.json`, `images/ricoh/`: the photo page, which is dcdnt.xyz's home page (the Worker serves it at `/`; `/pictures` redirects there). It's still `noindex`. It's built by `photo-page/build.py` in `~/Documents/Code/RICOH GR`, and it draws itself from `pictures.json`, newest first (clicks are counted and shown in admin mode)
 - `everything.html`: the photo page's grid with the covers of the latest books and movies (from `items_data.js`) beside the big photos, at `/everything`. The home page no longer links to it; it is reached by its address only. Built by the same `photo-page/build.py`
 - `worker/index.js`: the Worker script. It handles `/` (the photo page), `/tracker` (index.html), `/pictures` (a redirect to `/`) and `/api/*`: the photo page's admin mode (`/#admin`) and its click counts (`/api/click`, `/api/top`, kept in the `PictureClicks` Durable Object; the owner's clicks aren't counted, and admin mode shows the counts). Everything else is served straight from the static assets

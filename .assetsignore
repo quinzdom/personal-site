@@ -2,3 +2,9 @@
 .*
 wrangler.jsonc
 worker
+
+# Daily log: kept on this Mac only, never published
+/daylog_data.js
+/data-source/daylog/
+/daylog-k7m2.html
+/log/
